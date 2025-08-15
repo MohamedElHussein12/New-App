@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders - Restaurant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <div class="max-w-screen-xl mx-auto px-4">
+        <h1 class="text-2xl py-4">Restaurant Dashboard</h1>
+      </div>
+    </header>
+
+    <main class="max-w-screen-xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
+      <aside class="bg-white border border-slate-200 rounded-xl p-4 h-fit">
+        <nav class="grid gap-1.5">
+          <a href="index.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Overview</a>
+          <a href="orders.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100 bg-sky-100 text-sky-700">Orders</a>
+          <a href="menus.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Menus</a>
+          <a href="tables.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Tables</a>
+          <a href="staff.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Staff</a>
+          <a href="settings.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Settings</a>
+        </nav>
+      </aside>
+
+      <section class="grid gap-6">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
+          <div>
+            <label class="block text-sm text-slate-600 mb-1">Status</label>
+            <select id="filterStatus" class="border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option>All</option>
+              <option>New</option>
+              <option>Preparing</option>
+              <option>Ready</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-slate-600 mb-1">Date</label>
+            <input id="filterDate" type="date" class="border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div class="grow">
+            <label class="block text-sm text-slate-600 mb-1">Search</label>
+            <input id="filterSearch" type="text" placeholder="Order #, customer..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div class="flex gap-2">
+            <button id="applyFiltersBtn" class="px-4 py-2 rounded-lg bg-sky-600 text-white">Apply</button>
+            <button id="resetFiltersBtn" class="px-4 py-2 rounded-lg border border-slate-300">Reset</button>
+          </div>
+        </div>
+
+        <section class="bg-white border border-slate-200 rounded-xl p-4">
+          <h2 class="text-base mb-3">Orders</h2>
+          <div id="ordersList" class="grid gap-1.5">
+            <div class="grid grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-3 p-3 border border-slate-200 rounded-lg bg-slate-50 text-slate-600 font-semibold">
+              <div>Order #</div>
+              <div>Customer</div>
+              <div>Status</div>
+              <div>Total</div>
+              <div>Placed</div>
+            </div>
+            <div class="grid grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-3 p-3 border border-slate-200 rounded-lg">
+              <div>#1027</div>
+              <div>Sara Lee</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-full text-xs leading-5 text-white bg-sky-500">New</span></div>
+              <div>$22.40</div>
+              <div>12:05</div>
+            </div>
+            <div class="grid grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-3 p-3 border border-slate-200 rounded-lg">
+              <div>#1026</div>
+              <div>Ana Silva</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-full text-xs leading-5 text-white bg-blue-500">Ready</span></div>
+              <div>$27.10</div>
+              <div>11:58</div>
+            </div>
+            <div class="grid grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-3 p-3 border border-slate-200 rounded-lg">
+              <div>#1025</div>
+              <div>Mark Johnson</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-full text-xs leading-5 text-white bg-amber-500">Preparing</span></div>
+              <div>$18.20</div>
+              <div>11:45</div>
+            </div>
+            <div class="grid grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-3 p-3 border border-slate-200 rounded-lg">
+              <div>#1024</div>
+              <div>Jane Smith</div>
+              <div><span class="inline-block px-2 py-0.5 rounded-full text-xs leading-5 text-white bg-emerald-500">Completed</span></div>
+              <div>$42.80</div>
+              <div>11:20</div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="mt-6 py-4 text-slate-600 text-sm">
+      <div class="max-w-screen-xl mx-auto px-4">
+        <p>© <span id="year"></span> Restaurant Dashboard</p>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+      const ordersList = document.getElementById('ordersList');
+      const applyBtn = document.getElementById('applyFiltersBtn');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      const statusEl = document.getElementById('filterStatus');
+      const dateEl = document.getElementById('filterDate');
+      const searchEl = document.getElementById('filterSearch');
+
+      function parseOrderRow(row) {
+        const cols = row.querySelectorAll(':scope > div');
+        if (cols.length < 5) return null;
+        const id = (cols[0].textContent || '').trim();
+        const customer = (cols[1].textContent || '').trim();
+        const status = (cols[2].textContent || '').trim();
+        const total = (cols[3].textContent || '').trim();
+        const placed = (cols[4].textContent || '').trim();
+        return { id, customer, status, total, placed };
+      }
+
+      function applyFilters() {
+        const rows = Array.from(ordersList.querySelectorAll(':scope > div')).slice(1); // skip header
+        const statusFilter = (statusEl.value || 'All').toLowerCase();
+        const search = (searchEl.value || '').toLowerCase();
+        const dateVal = dateEl.value; // not used for static times; placeholder for real impl
+        rows.forEach(row => {
+          const data = parseOrderRow(row);
+          if (!data) return;
+          let visible = true;
+          if (statusFilter !== 'all') {
+            visible = visible && data.status.toLowerCase().includes(statusFilter);
+          }
+          if (search) {
+            visible = visible && (data.id.toLowerCase().includes(search) || data.customer.toLowerCase().includes(search));
+          }
+          // date filter skipped due to no date in sample; keep row visible for now
+          row.style.display = visible ? '' : 'none';
+        });
+      }
+
+      if (applyBtn) applyBtn.addEventListener('click', applyFilters);
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        statusEl.value = 'All';
+        dateEl.value = '';
+        searchEl.value = '';
+        applyFilters();
+      });
+    </script>
+  </body>
+  </html>
+
+

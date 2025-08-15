@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings - Restaurant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <div class="max-w-screen-xl mx-auto px-4">
+        <h1 class="text-2xl py-4">Restaurant Dashboard</h1>
+      </div>
+    </header>
+
+    <main class="max-w-screen-xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
+      <aside class="bg-white border border-slate-200 rounded-xl p-4 h-fit">
+        <nav class="grid gap-1.5">
+          <a href="index.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Overview</a>
+          <a href="orders.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Orders</a>
+          <a href="menus.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Menus</a>
+          <a href="tables.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Tables</a>
+          <a href="staff.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Staff</a>
+          <a href="settings.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100 bg-sky-100 text-sky-700">Settings</a>
+        </nav>
+      </aside>
+
+      <section class="grid gap-6">
+        <section class="bg-white border border-slate-200 rounded-xl p-4">
+          <h2 class="text-base mb-4">General Settings</h2>
+          <form id="settingsForm" class="grid gap-4 max-w-xl">
+            <div>
+              <label class="block text-sm text-slate-600 mb-1">Restaurant Name</label>
+              <input id="settingName" type="text" value="My Restaurant" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-slate-600 mb-1">Currency</label>
+                <select id="settingCurrency" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                  <option>USD</option>
+                  <option>EUR</option>
+                  <option>GBP</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm text-slate-600 mb-1">Tax Rate (%)</label>
+                <input id="settingTax" type="number" value="8.25" step="0.01" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-slate-600 mb-1">Service Charge (%)</label>
+                <input id="settingService" type="number" value="10" step="0.5" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-600 mb-1">Opening Hours</label>
+                <input id="settingHours" type="text" value="10:00 - 22:00" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+              </div>
+            </div>
+            <div>
+              <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-lg bg-sky-600 text-white">Save Changes</button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <footer class="mt-6 py-4 text-slate-600 text-sm">
+      <div class="max-w-screen-xl mx-auto px-4">
+        <p>© <span id="year"></span> Restaurant Dashboard</p>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+      const KEY = 'restaurantSettings.v1';
+      const els = {
+        name: document.getElementById('settingName'),
+        currency: document.getElementById('settingCurrency'),
+        tax: document.getElementById('settingTax'),
+        service: document.getElementById('settingService'),
+        hours: document.getElementById('settingHours'),
+        saveBtn: document.getElementById('saveSettingsBtn')
+      };
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data.name) els.name.value = data.name;
+          if (data.currency) els.currency.value = data.currency;
+          if (typeof data.tax === 'number') els.tax.value = data.tax;
+          if (typeof data.service === 'number') els.service.value = data.service;
+          if (data.hours) els.hours.value = data.hours;
+        } catch {}
+      }
+      function saveSettings() {
+        const data = {
+          name: els.name.value,
+          currency: els.currency.value,
+          tax: parseFloat(els.tax.value) || 0,
+          service: parseFloat(els.service.value) || 0,
+          hours: els.hours.value
+        };
+        localStorage.setItem(KEY, JSON.stringify(data));
+        alert('Settings saved');
+      }
+      loadSettings();
+      if (els.saveBtn) els.saveBtn.addEventListener('click', saveSettings);
+    </script>
+  </body>
+  </html>
+
+
